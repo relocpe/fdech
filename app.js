@@ -136,7 +136,7 @@ async function boot(){
     else{
      const parts=[];
      for(let i=0;i<4;i++){
-      const pr=await fetch(url+".part"+i);
+      const pr=await fetch(url.replace(/\?.*$/, "")+".part"+i+(url.includes("?")?url.slice(url.indexOf("?")):""));
       if(!pr.ok)break;
       parts.push(await pr.arrayBuffer());
      }
