@@ -1,0 +1,10 @@
+#!/bin/bash
+# Refresh package databases when they are missing, without blocking the desktop.
+export PATH=/usr/local/bin:/usr/bin:/bin
+for i in $(seq 1 30); do
+  ip route | grep -q '^default ' && break
+  sleep 1
+done
+if [ ! -s /var/lib/pacman/sync/core.db ] || [ ! -s /var/lib/pacman/sync/extra.db ]; then
+  timeout 120 pacman -Sy --noconfirm >/tmp/pacman-sync.log 2>&1 || true
+fi

@@ -132,9 +132,18 @@ async function boot(){
    try{cache=await caches.open("fdech-x-"+version);const hit=await cache.match(url);if(hit)blob=await hit.blob();}catch(_){}
    if(!blob){
     const r=await fetch(url);
-    if(!r.ok)throw new Error("Snapshot: "+r.status);
-    blob=await r.blob();
-    if(cache)cache.put(url,new Response(blob)).catch(()=>{});
+    if(r.ok)blob=await r.blob();
+    else{
+     const parts=[];
+     for(let i=0;i<4;i++){
+      const pr=await fetch(url+".part"+i);
+      if(!pr.ok)break;
+      parts.push(await pr.arrayBuffer());
+     }
+     if(!parts.length)throw new Error("Snapshot: "+r.status);
+     blob=new Blob(parts);
+    }
+    if(cache&&blob)cache.put(url,new Response(blob)).catch(()=>{});
    }
    initial=await decodeState(blob);source="snapshot";
   }catch(e){console.warn(e);}
@@ -205,6 +214,7 @@ async function boot(){
   ready=true;window.__FDECH_READY=true;
   window.fdech.ready=performance.now()-window.fdech.started;
   fit();
+  focusScreen();
   setTimeout(()=>{if(!initial){save();}},4000);
   try{
    caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("fdech-x-")&&k!=="fdech-x-"+version).map(k=>caches.delete(k))));
@@ -222,6 +232,8 @@ async function boot(){
 }
 function layerSetup(){
  const layer=document.createElement("div");layer.className="vm-layer";
+ layer.tabIndex=0;
+ screenEl.tabIndex=0;
  screenEl.appendChild(layer);
  setInterval(fit,500);
 }
@@ -234,7 +246,35 @@ async function powerOff(){
  screenEl.style.background="#000";
  screenEl.firstElementChild.style.visibility="hidden";
 }
-window.addEventListener("pointerdown",()=>{
+function focusScreen(){
+ const canvas=screenEl.querySelector("canvas");
+ const target=canvas||screenEl;
+ try{target.tabIndex=0;target.focus({preventScroll:true});}catch(_){}
+ try{window.focus();}catch(_){}
+}
+function syncPointer(e){
+ if(e.__fdechSync||typeof e.clientX!=="number")return;
+ const layer=screenEl.querySelector(".vm-layer")||screenEl;
+ const ev=new MouseEvent("mousemove",{
+  bubbles:true,cancelable:true,view:window,
+  clientX:e.clientX,clientY:e.clientY,
+  screenX:e.screenX,screenY:e.screenY,
+  buttons:e.buttons||0
+ });
+ ev.__fdechSync=true;
+ const dest=screenEl.querySelector("canvas")||layer;
+ dest.dispatchEvent(ev);
+ try{
+  const d=vm&&vm.v86&&vm.v86.cpu&&vm.v86.cpu.devices;
+  if(d&&d.vmware&&d.vmware.absolute&&d.vmware.queue.length){
+   d.ps2.send_mouse_packet(0,0);
+   vm.v86.cpu.stop_idling();
+  }
+ }catch(_){}
+}
+window.addEventListener("pointerdown",e=>{
+ syncPointer(e);
+ focusScreen();
  if(off){location.reload();return;}
  if(ready&&vm&&!document.pointerLockElement&&!vm.absolute_pointer_enabled){
    try{
@@ -242,7 +282,10 @@ window.addEventListener("pointerdown",()=>{
     if(p&&p.catch)p.catch(()=>{});
    }catch(_){}
  }
-});
+},true);
+window.addEventListener("mousedown",syncPointer,true);
+window.addEventListener("load",focusScreen);
+window.addEventListener("pageshow",focusScreen);
 
 for(const type of ["keydown","pointerdown"]){
  window.addEventListener(type,e=>{
@@ -265,6 +308,30 @@ window.addEventListener("mousemove",()=>{
   }catch(_){}
  },16);
 });
+
+const keyCodeMap={8:14,9:15,13:28,16:42,17:29,18:56,20:58,27:1,32:57,33:57417,34:57425,35:57423,36:57415,37:57419,38:57416,39:57421,40:57424,45:57426,46:57427,48:11,49:2,50:3,51:4,52:5,53:6,54:7,55:8,56:9,57:10,65:30,66:48,67:46,68:32,69:18,70:33,71:34,72:35,73:23,74:36,75:37,76:38,77:50,78:49,79:24,80:25,81:16,82:19,83:31,84:20,85:22,86:47,87:17,88:45,89:21,90:44,91:57435,93:57436,186:39,187:13,188:51,189:12,190:52,191:53,192:41,219:26,220:43,221:27,222:40};
+function sendScan(code,down){
+ if(!vm||!code)return;
+ const bytes=[];
+ if(code>255)bytes.push(code>>8);
+ bytes.push((code&255)|(down?0:128));
+ try{vm.keyboard_send_scancodes(bytes);}catch(_){}
+}
+window.addEventListener("keydown",e=>{
+ if(e.code)return;
+ if(e.target&&(e.target.nodeName==="INPUT"||e.target.nodeName==="TEXTAREA"))return;
+ const code=keyCodeMap[e.keyCode||e.which];
+ if(!code)return;
+ e.preventDefault();
+ sendScan(code,true);
+},true);
+window.addEventListener("keyup",e=>{
+ if(e.code)return;
+ const code=keyCodeMap[e.keyCode||e.which];
+ if(!code)return;
+ e.preventDefault();
+ sendScan(code,false);
+},true);
 window.addEventListener("contextmenu",e=>e.preventDefault());
 setInterval(()=>{
  if(ready&&lastActivity>savedAt&&Date.now()-lastActivity>15000)save();
