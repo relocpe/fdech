@@ -1,0 +1,17 @@
+%FILES%
+usr/
+usr/bin/
+usr/bin/less
+usr/lib/
+usr/lib/less-osc8-open
+usr/lib/lessecho
+usr/share/
+usr/share/licenses/
+usr/share/licenses/less/
+usr/share/licenses/less/LICENSE
+usr/share/man/
+usr/share/man/man1/
+usr/share/man/man1/less.1.gz
+usr/share/man/man1/lessecho.1.gz
+usr/share/man/man5/
+usr/share/man/man5/lesskey.5.gz

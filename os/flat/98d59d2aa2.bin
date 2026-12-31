@@ -1,0 +1,14 @@
+%NAME%
+openssl-3
+
+%VERSION%
+3.6.5-2.0
+
+%ARCH%
+i686
+
+%SIZE%
+7383720
+
+%VALIDATION%
+sha256

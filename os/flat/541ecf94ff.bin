@@ -1,0 +1,7 @@
+Попробуй в терминале:
+  fastfetch
+  cat /etc/os-release
+  uname -a
+  pacman -Q | head -n 15
+  sudo pacman -Syu
+  panic

@@ -1,0 +1,2 @@
+root:x:0:0:root:/root:/bin/bash
+fdech:x:1000:1000:ФДЕЧ:/home/fdech:/bin/bash

@@ -1,0 +1,14 @@
+%NAME%
+e2fsprogs
+
+%VERSION%
+1.47.2-1.0
+
+%ARCH%
+i686
+
+%SIZE%
+5469319
+
+%VALIDATION%
+sha256

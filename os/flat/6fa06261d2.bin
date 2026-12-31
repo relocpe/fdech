@@ -1,0 +1,14 @@
+%NAME%
+libtasn1
+
+%VERSION%
+4.21.0-1.0
+
+%ARCH%
+i686
+
+%SIZE%
+273909
+
+%VALIDATION%
+sha256

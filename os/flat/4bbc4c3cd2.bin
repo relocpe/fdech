@@ -1,0 +1,7 @@
+NAME="ФДЕЧ"
+PRETTY_NAME="ФДЕЧ (Arch based)"
+ID=fdech
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;234;186;72"
+HOME_URL="https://relocpe.github.io/fdech/"

@@ -1,0 +1,14 @@
+%NAME%
+libxml2
+
+%VERSION%
+2.15.1-4.0
+
+%ARCH%
+i686
+
+%SIZE%
+1701260
+
+%VALIDATION%
+sha256

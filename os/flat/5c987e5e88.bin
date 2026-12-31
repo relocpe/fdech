@@ -1,0 +1,4 @@
+source /etc/profile
+alias ll='ls -la --color=auto'
+alias ls='ls --color=auto'
+alias neofetch='fastfetch'

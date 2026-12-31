@@ -1,0 +1,9 @@
+#!/bin/bash
+printf "\e[38;2;231;160;140m[  42.069000] Kernel panic - not syncing: Attempted to kill init! exitcode=0x00000007\n"
+printf "[  42.069100] CPU: 0 PID: 1 Comm: sudo-pacman Not tainted $(uname -r)\n"
+printf "[  42.069200] Call Trace:\n"
+printf "[  42.069300]  dump_stack+0x19/0x20\n"
+printf "[  42.069400]  panic+0x9a/0x210  [fdech_easter_egg]\n"
+printf "[  42.069500] ---[ end Kernel panic - not syncing ]---\e[0m\n"
+sleep 1.6
+printf "\e[38;2;234;186;72m[  ok  ] Шуточная паника отменена. Ядро $(uname -r) в порядке.\e[0m\n"

@@ -1,0 +1,27 @@
+#!/usr/bin/busybox sh
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+/usr/bin/busybox mount -t proc proc /proc 2>/dev/null || true
+/usr/bin/busybox mount -t sysfs sysfs /sys 2>/dev/null || true
+/usr/bin/busybox mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+/usr/bin/busybox mkdir -p /dev/pts /run /tmp /var/tmp
+/usr/bin/busybox mount -t devpts devpts /dev/pts 2>/dev/null || true
+/usr/bin/busybox mount -t tmpfs tmpfs /run 2>/dev/null || true
+/usr/bin/busybox mount -t tmpfs tmpfs /tmp 2>/dev/null || true
+/usr/bin/busybox hostname fdech
+/usr/bin/busybox ip link set lo up 2>/dev/null || true
+
+if [ -c /dev/ttyS1 ]; then
+  (while true; do
+    /usr/bin/busybox setsid /usr/bin/busybox cttyhack /usr/bin/bash --login </dev/ttyS1 >/dev/ttyS1 2>&1
+    sleep 0.2
+  done) &
+fi
+
+exec </dev/ttyS0 >/dev/ttyS0 2>&1
+/usr/bin/busybox stty -F /dev/ttyS0 115200 rows 28 cols 96 sane 2>/dev/null || true
+cat /etc/motd
+while true; do
+  /usr/bin/busybox setsid /usr/bin/busybox cttyhack /usr/bin/bash --login
+  echo "Сеанс завершён, перезапуск bash..."
+  sleep 0.2
+done
