@@ -1,5 +1,5 @@
 # do not bell on tab-completion
-#set bell-style none
+set bell-style none
 
 set meta-flag on
 set input-meta on
@@ -34,3 +34,5 @@ $if mode=emacs
 "\e[H": beginning-of-line
 "\e[F": end-of-line
 $endif
+
+set enable-bracketed-paste on

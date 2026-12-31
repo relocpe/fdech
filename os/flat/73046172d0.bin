@@ -1,0 +1,24 @@
+#!/usr/bin/bash
+# Dedicated control channel for desktop applications.
+dev=/dev/ttyS3
+exec <>"$dev" >&0 2>&0
+stty raw -echo 115200
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+export HOME=/home/fdech LANG=ru_RU.UTF-8 LC_ALL=ru_RU.UTF-8 TERM=dumb
+cd /home/fdech
+printf '\nFDECH-AGENT-READY\n'
+while IFS= read -r line; do
+  [ -n "$line" ] || continue
+  id=${line%% *}
+  payload=${line#* }
+  if printf '%s' "$payload" | base64 -d >/run/fdech-request 2>/dev/null; then
+    /usr/bin/bash /run/fdech-request </dev/null >/run/fdech-response 2>&1
+    status=$?
+  else
+    status=2
+    printf 'Invalid request' >/run/fdech-response
+  fi
+  printf '\036%s %s ' "$id" "$status"
+  base64 -w0 </run/fdech-response
+  printf '\n'
+done

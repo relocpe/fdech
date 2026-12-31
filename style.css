@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./assets/fonts/JetBrainsMono.ttf") format("truetype");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+#layout-indicator { display: inline-flex; align-items: center; font-family: "JetBrains Mono", monospace; }
 :root {
   --bg: #0F171F;
   --panel: #15202B;
@@ -477,3 +485,25 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 .xterm-viewport::-webkit-scrollbar { width: 6px; }
 .xterm-viewport::-webkit-scrollbar-track { background: var(--bg); }
 .xterm-viewport::-webkit-scrollbar-thumb { background: var(--line); }
+
+/* Dark scrollbars for the canvas and WebGL terminal renderers. */
+.term-wrap, .term-wrap .xterm, .term-wrap .xterm-viewport {
+  scrollbar-width: thin;
+  scrollbar-color: #3b4854 transparent;
+}
+.term-wrap .xterm-viewport::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
+.term-wrap .xterm-viewport::-webkit-scrollbar-track,
+.term-wrap .xterm-viewport::-webkit-scrollbar-corner { background: transparent; }
+.term-wrap .xterm-viewport::-webkit-scrollbar-thumb { background: #3b4854; border-radius: 4px; }
+.term-wrap .xterm-viewport { overflow-x: hidden !important; }
+#layout-indicator { color: #e7e1d4; }
+html, .xterm, .xterm-viewport { color-scheme: dark; }
+.term-wrap { overflow: hidden; box-sizing: border-box; }
+.xterm .xterm-viewport {
+  scrollbar-width: auto !important;
+  scrollbar-color: auto !important;
+  background-color: #0F171F !important;
+}
+.xterm .xterm-viewport::-webkit-scrollbar { width: 7px; height: 0; background: #0F171F; }
+.xterm .xterm-viewport::-webkit-scrollbar-track { background: #0F171F; }
+.xterm .xterm-viewport::-webkit-scrollbar-thumb { background: #40505e; border-radius: 4px; }

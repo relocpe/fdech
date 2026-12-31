@@ -7,21 +7,29 @@ export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 /usr/bin/busybox mount -t devpts devpts /dev/pts 2>/dev/null || true
 /usr/bin/busybox mount -t tmpfs tmpfs /run 2>/dev/null || true
 /usr/bin/busybox mount -t tmpfs tmpfs /tmp 2>/dev/null || true
+if [ ! -c /dev/hvc0 ]; then
+  /usr/bin/busybox mknod /dev/hvc0 c 229 0 2>/dev/null || true
+fi
 /usr/bin/busybox hostname fdech
 /usr/bin/busybox ip link set lo up 2>/dev/null || true
 
-if [ -c /dev/ttyS1 ]; then
+uarts=$(cat /proc/tty/driver/serial 2>/dev/null)
+for n in 1 2; do
+  if echo "$uarts" | /usr/bin/busybox grep -q "^$n: uart:16550"; then
+    (while true; do
+      /usr/local/bin/fdech-shell "$n"
+      sleep 0.2
+    done </dev/null >/dev/null 2>&1) &
+  fi
+done
+if echo "$uarts" | /usr/bin/busybox grep -q '^3: uart:16550'; then
   (while true; do
-    /usr/bin/busybox setsid /usr/bin/busybox cttyhack /usr/bin/bash --login </dev/ttyS1 >/dev/ttyS1 2>&1
+    /usr/bin/busybox setsid /usr/local/bin/fdech-agent </dev/null >/dev/null 2>&1
     sleep 0.2
-  done) &
+  done </dev/null >/dev/null 2>&1) &
 fi
 
-exec </dev/ttyS0 >/dev/ttyS0 2>&1
-/usr/bin/busybox stty -F /dev/ttyS0 115200 rows 28 cols 96 sane 2>/dev/null || true
-cat /etc/motd
 while true; do
-  /usr/bin/busybox setsid /usr/bin/busybox cttyhack /usr/bin/bash --login
-  echo "Сеанс завершён, перезапуск bash..."
+  /usr/local/bin/fdech-shell 0
   sleep 0.2
 done

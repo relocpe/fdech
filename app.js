@@ -27,7 +27,7 @@
 
   const workspaces = [
     [
-      { id: 1, kind: "term", serial: 0, title: "ttyS0 — bash (ФДЕЧ)" },
+      { id: 1, kind: "term", serial: 0, title: "hvc0 — bash (ФДЕЧ)" },
       { id: 2, kind: "info", title: "О системе ФДЕЧ" },
     ],
     [
@@ -52,12 +52,7 @@
   }
 
   function sendToLinux(cmd, serial = 0) {
-    if (!emulator) return;
-    if (serial === 1 && typeof emulator.serial1_send === "function") {
-      emulator.serial1_send(cmd);
-    } else {
-      emulator.serial0_send(cmd);
-    }
+    if (emulator && vmReady) FdechIO.send(emulator, cmd, serial);
   }
 
   function ensureTerm(serial) {
@@ -68,7 +63,8 @@
       cursorBlink: !reducedMotion,
       fontFamily: '"JetBrains Mono", "IBM Plex Mono", "DejaVu Sans Mono", monospace',
       fontSize: 13,
-      lineHeight: 1.32,
+      lineHeight: 1,
+      allowTransparency: true,
       theme: {
         background: "#0F171F",
         foreground: "#E7E1D4",
@@ -91,6 +87,7 @@
     const fit = FitCtor ? new FitCtor() : null;
     if (fit) term.loadAddon(fit);
     term.onData((data) => sendToLinux(data, serial));
+    term.onResize(({ cols, rows }) => FdechIO.resize(emulator, serial, cols, rows));
     terms[serial] = term;
     fitAddons[serial] = fit;
     return term;
@@ -155,6 +152,8 @@
         const term = ensureTerm(w.serial);
         if (!term.element) {
           term.open(wrap);
+          FdechIO.attachRenderer(term);
+          wrap.addEventListener("click", () => term.focus());
           if (pendingBytes[w.serial].length) {
             term.write(new Uint8Array(pendingBytes[w.serial]));
             pendingBytes[w.serial] = [];
@@ -197,7 +196,7 @@
             currentWs = 0;
             updateWsButtons();
             if (!workspaces[0].some((x) => x.kind === "term" && x.serial === 0)) {
-              workspaces[0].unshift({ id: nextWinId++, kind: "term", serial: 0, title: "ttyS0 — bash (ФДЕЧ)" });
+              workspaces[0].unshift({ id: nextWinId++, kind: "term", serial: 0, title: "hvc0 — bash (ФДЕЧ)" });
             }
             focusedCol = workspaces[0].findIndex((x) => x.kind === "term" && x.serial === 0);
             renderStrip();
@@ -251,22 +250,29 @@
 
   function openTerminal() {
     const cols = workspaces[currentWs];
-    const has0 = cols.some((w) => w.kind === "term" && w.serial === 0);
-    const serial = has0 ? 1 : 0;
-    const existing = cols.findIndex((w) => w.kind === "term" && w.serial === serial);
-    if (existing >= 0) {
-      setFocus(existing);
-      return;
+    const used = new Set();
+    workspaces.forEach((ws, wi) => ws.forEach((w, i) => {
+      if (w.kind === "term") used.add(w.serial);
+    }));
+    for (const serial of [0, 1]) {
+      if (!used.has(serial)) {
+        cols.push({ id: nextWinId++, kind: "term", serial, title: (serial === 0 ? "hvc0" : "ttyS1") + " — bash (ФДЕЧ)" });
+        focusedCol = cols.length - 1;
+        renderStrip();
+        return;
+      }
     }
-    cols.push({
-      id: nextWinId++,
-      kind: "term",
-      serial,
-      title: serial === 0 ? "ttyS0 — bash (ФДЕЧ)" : "ttyS1 — bash (второй порт)",
-    });
-    focusedCol = cols.length - 1;
-    renderStrip();
-    notify("Терминал", "Открыт порт ttyS" + serial);
+    for (let wi = 0; wi < workspaces.length; wi++) {
+      const i = workspaces[wi].findIndex(w => w.kind === "term");
+      if (i >= 0) {
+        currentWs = wi;
+        updateWsButtons();
+        focusedCol = i;
+        renderStrip();
+        setFocus(i);
+        return;
+      }
+    }
   }
 
   function openInfo() {
@@ -397,10 +403,25 @@
     }, reducedMotion ? 50 : 350);
   }
 
+  let pendingRestart = Promise.resolve();
+  let startToken = 0;
   function startVM() {
-    if (emulator && typeof emulator.destroy === "function") {
-      try { emulator.destroy(); } catch (_) {}
-    }
+    const token = ++startToken;
+    window.__FDECH_READY = null;
+    pendingRestart = pendingRestart.then(async () => {
+      if (emulator) {
+        FdechIO.dispose(emulator);
+        const old = emulator;
+        emulator = null;
+        await old.destroy();
+      }
+      if (token === startToken) createVM();
+    }).catch(err => {
+      bootStatus.textContent = "Ошибка запуска: " + err.message;
+    });
+  }
+
+  function createVM() {
     vmReady = false;
     bootStart = performance.now();
     bootBuffer = "";
@@ -433,43 +454,70 @@
         basefs: "./os/fs.json",
       },
       autostart: true,
+      uart1: true,
+      uart2: true,
+      uart3: true,
+      virtio_console: true,
+      disable_keyboard: true,
+      disable_mouse: true,
+      disable_speaker: true,
     });
     window.__FDECH_VM = emulator;
 
-    const decoder = new TextDecoder("utf-8");
+    const vm = emulator;
+    const decoders = {0: new TextDecoder("utf-8"), 1: new TextDecoder("utf-8")};
+    pendingBytes[0] = [];
+    pendingBytes[1] = [];
     emulator.add_listener("emulator-ready", () => {
+      if (emulator !== vm) return;
       bootBar.style.width = "42%";
       bootStatus.textContent = "Ядро Linux стартовало, монтируем 9p rootfs…";
     });
 
-    emulator.add_listener("serial0-output-byte", (byte) => {
-      if (terms[0] && terms[0].element) {
-        terms[0].write(new Uint8Array([byte]));
-      } else {
-        pendingBytes[0].push(byte);
-      }
-      if (!vmReady) {
-        const ch = decoder.decode(new Uint8Array([byte]), { stream: true });
-        bootBuffer += ch;
-        const clean = bootBuffer.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, "");
-        bootLog.textContent = clean.slice(-900);
-        bootLog.scrollTop = bootLog.scrollHeight;
-        if (clean.includes("9p") || clean.includes("virtio")) bootBar.style.width = "72%";
-        if (clean.includes("fdech@fdech") || clean.includes("i use arch btw")) {
-          markReady();
-        }
+    let bootTail = "";
+    vm.add_listener("serial0-output-byte", () => {});
+    // Kernel boot messages remain on ttyS0; interactive shells use their own devices.
+    let bootChunks = [];
+    let bootScheduled = false;
+    const bootDecoder = new TextDecoder("utf-8");
+    vm.add_listener("serial0-output-byte", byte => {
+      if (emulator !== vm || vmReady) return;
+      bootChunks.push(byte & 255);
+      if (!bootScheduled) {
+        bootScheduled = true;
+        setTimeout(() => {
+          bootScheduled = false;
+          const text = bootDecoder.decode(Uint8Array.from(bootChunks), {stream:true});
+          bootChunks = [];
+          if (emulator !== vm || vmReady) return;
+          bootTail = (bootTail + text).slice(-3000);
+          bootLog.textContent = bootTail.slice(-900);
+          bootLog.scrollTop = bootLog.scrollHeight;
+          if (bootTail.includes("9p")) bootBar.style.width = "72%";
+        }, 100);
       }
     });
 
-    emulator.add_listener("serial1-output-byte", (byte) => {
-      if (terms[1] && terms[1].element) {
-        terms[1].write(new Uint8Array([byte]));
-      } else {
-        pendingBytes[1].push(byte);
-      }
-    });
+    for (const port of [0, 1, 2]) {
+      if (port === 2) continue;
+      let marker = "";
+      FdechIO.listen(vm, port, bytes => {
+        if (emulator !== vm) return;
+        const term = terms[port];
+        if (term && term.element) term.write(bytes);
+        else pendingBytes[port].push(...bytes);
+        if (port === 0 && !vmReady) {
+          marker = (marker + decoders[port].decode(bytes, {stream:true})).slice(-2000);
+          if (marker.includes("\x1b]777;fdech-ready\x07")) {
+            setTimeout(() => { if (emulator === vm) markReady(); }, 30);
+          }
+        }
+      });
+    }
   }
 
+  FdechIO.layout(document.getElementById("layout-indicator"));
+  document.fonts.ready.then(fitVisibleTerms);
   renderStrip();
   startVM();
 })();

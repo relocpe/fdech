@@ -50,6 +50,7 @@
         <button id="launcher-btn" class="bar-btn" type="button">Программы</button>
         <button id="new-term-btn" class="bar-btn hide-sm" type="button" title="Новый терминал (Alt+Enter)">+ Терминал</button>
         <button id="reboot-btn" class="bar-btn hide-sm" type="button" title="Перезагрузить Linux VM">Ребут</button>
+        <span id="layout-indicator" class="bar-btn" title="Раскладка клавиатуры">EN</span>
         <span id="clock" class="clock">00:00</span>
       </div>
     </header>
@@ -79,6 +80,6 @@
   <script src="./v86/libv86.js"></script>
   <script src="./xterm/xterm.min.js"></script>
   <script src="./xterm/addon-fit.min.js"></script>
-  <script src="./app.js"></script>
+  <script src="./xterm/addon-canvas.js"></script><script src="./xterm/addon-webgl.js"></script><script src="./io.js"></script><script src="./app.js"></script>
 </body>
 </html>

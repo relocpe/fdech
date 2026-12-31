@@ -1,6 +1,6 @@
 {
   "logo": {
-    "type": "file",
+    "type": "file-raw",
     "source": "/usr/share/fdech/logo.txt",
     "color": {
       "1": "38;2;234;186;72"
@@ -14,9 +14,11 @@
   "display": {
     "color": {
       "keys": "38;2;234;186;72",
-      "title": "38;2;234;186;72"
+      "title": "1;38;2;234;186;72",
+      "output": "38;2;231;225;212",
+      "separator": "38;2;230;137;74"
     },
-    "separator": "  "
+    "separator": " │ "
   },
   "modules": [
     "title",
@@ -29,7 +31,7 @@
     {
       "type": "custom",
       "key": "WM",
-      "format": "niri (web shell)"
+      "format": "Hyprland-style (web shell)"
     },
     {
       "type": "custom",
@@ -42,6 +44,7 @@
       "type": "custom",
       "key": "Quote",
       "format": "i use arch btw"
-    }
+    },
+    "colors"
   ]
 }
