@@ -1,2 +1,0 @@
-[38;2;234;186;72m  ФДЕЧ (Arch Linux 32 / v86)[0m  —  i use arch btw
-  Команды: fastfetch | pacman -Q | cat /etc/os-release | sudo pacman -Syu | panic

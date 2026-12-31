@@ -1,0 +1,20 @@
+Section "InputDevice"
+    Identifier "keyboard0"
+    Driver "libinput"
+    Option "Device" "/dev/input/event0"
+    Option "XkbLayout" "us,ru"
+    Option "XkbOptions" "grp:alt_shift_toggle"
+EndSection
+
+Section "InputDevice"
+    Identifier "mouse0"
+    Driver "libinput"
+    Option "Device" "/dev/input/event1"
+EndSection
+
+Section "ServerLayout"
+    Identifier "layout0"
+    Option "AutoAddDevices" "false"
+    InputDevice "keyboard0" "CoreKeyboard"
+    InputDevice "mouse0" "CorePointer"
+EndSection

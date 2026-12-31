@@ -1,0 +1,17 @@
+#!/usr/bin/bash
+for m in failover net_failover virtio_net; do
+ /usr/bin/busybox insmod /usr/lib/fdech/$m.ko 2>/dev/null || true
+done
+iface=""
+for i in 1 2 3 4 5 6 7 8 9 10; do
+ for p in /sys/class/net/*; do
+   n=$(basename "$p")
+   if [ "$n" != lo ]; then iface=$n; break; fi
+ done
+ [ -n "$iface" ] && break
+ sleep 0.2
+done
+[ -n "$iface" ] || exit 1
+ip link set "$iface" up
+ip addr replace 192.168.86.100/24 dev "$iface"
+ip route replace default via 192.168.86.1 dev "$iface"

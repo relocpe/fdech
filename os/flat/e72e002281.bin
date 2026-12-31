@@ -1,8 +1,0 @@
-if [ -n "$BASH_VERSION" ]; then
- case $- in *i*)
-  if [ -z "$FDECH_HOOK" ]; then
-   FDECH_HOOK=1
-   PROMPT_COMMAND+=( 'if [ -z "$FDECH_SIGNALED" ]; then FDECH_SIGNALED=1; printf "\033]777;fdech-ready\007"; fi' )
-  fi
- ;; esac
-fi

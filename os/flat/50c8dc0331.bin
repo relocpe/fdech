@@ -1,0 +1,7 @@
+#!/usr/bin/busybox sh
+echo "FDECH-$1" >> /run/fdech-events
+if [ -e /tmp/fdech-cheerpx ]; then
+ echo "FDECH-$1"
+else
+ echo "FDECH-$1" > /dev/ttyS1
+fi

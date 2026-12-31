@@ -1,0 +1,25 @@
+[global]
+ monitor = 0
+ follow = none
+ origin = top-right
+ offset = (12, 44)
+ width = (280, 360)
+ height = (0, 160)
+ font = JetBrains Mono 10
+ padding = 10
+ frame_width = 1
+ frame_color = "#bca4f5"
+ corner_radius = 10
+ background = "#15151d"
+ foreground = "#eeeeF5"
+ timeout = 5
+[urgency_low]
+ background = "#15151d"
+ foreground = "#eeeeF5"
+[urgency_normal]
+ background = "#15151d"
+ foreground = "#eeeeF5"
+[urgency_critical]
+ background = "#15151d"
+ foreground = "#f5a6c8"
+ timeout = 0

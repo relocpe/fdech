@@ -1,0 +1,58 @@
+{
+  "logo": {
+    "type": "raw",
+    "source": "/usr/share/fdech/logo.sixel",
+    "width": 34,
+    "height": 14,
+    "padding": {
+      "top": 0,
+      "left": 1,
+      "right": 3
+    }
+  },
+  "display": {
+    "color": {
+      "keys": "38;2;190;160;240",
+      "title": "1;38;2;144;190;244",
+      "output": "38;2;230;230;236",
+      "separator": "38;2;130;130;150"
+    },
+    "separator": " "
+  },
+  "modules": [
+    {
+      "type": "title",
+      "format": "fdech@fdech"
+    },
+    "separator",
+    "os",
+    "kernel",
+    "uptime",
+    "packages",
+    {
+      "type": "shell",
+      "key": "Shell"
+    },
+    {
+      "type": "custom",
+      "key": "DE",
+      "format": "bspwm"
+    },
+    {
+      "type": "custom",
+      "key": "WM",
+      "format": "bspwm"
+    },
+    {
+      "type": "custom",
+      "key": "Terminal",
+      "format": "xterm"
+    },
+    "memory",
+    {
+      "type": "custom",
+      "key": "quote",
+      "format": "i use arch btw"
+    }
+  ]
+}

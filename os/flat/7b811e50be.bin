@@ -1,0 +1,27 @@
+#!/usr/bin/busybox sh
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+BB=/usr/bin/busybox
+$BB mount -t proc proc /proc 2>/dev/null || true
+$BB mount -t sysfs sysfs /sys 2>/dev/null || true
+$BB mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+$BB mkdir -p /dev/pts /dev/shm /run /tmp /var/tmp
+$BB mount -t devpts devpts /dev/pts 2>/dev/null || true
+$BB mount -t tmpfs tmpfs /dev/shm 2>/dev/null || true
+$BB mount -t tmpfs,mode=1777 tmpfs /tmp 2>/dev/null || true
+$BB hostname fdech
+$BB ip link set lo up 2>/dev/null || true
+for m in serio i8042 libps2 vivaldi_fmap atkbd psmouse mousedev ttm drm_ttm_helper drm_vram_helper bochs; do
+  $BB insmod /usr/lib/fdech/$m.ko
+done
+(while true; do
+  $BB setsid /usr/local/bin/fdech-agent </dev/null >/dev/null 2>&1
+  sleep 0.2
+done </dev/null >/dev/null 2>&1) &
+/usr/local/bin/fdech-network </dev/null >/dev/null 2>&1 &
+
+echo 3 > /proc/sys/kernel/printk 2>/dev/null || true
+while true; do
+  $BB setsid -c /usr/local/bin/fdech-x-start </dev/tty0 >/run/xsession.log 2>&1
+  cat /run/xsession.log >/dev/tty0
+  sleep 3
+done

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=nano
+Exec=nano
+Icon=/usr/share/fdech/icons/edit.png
+Terminal=true

@@ -1,0 +1,86 @@
+; Colors follow the flicko desktop.
+[bar/main]
+bottom = false
+fixed-center = true
+width = 1256
+height = 28
+offset-x = 12
+offset-y = 6
+radius = 8
+padding-left = 1
+padding-right = 1
+module-margin = 1
+background = #121219
+foreground = #eeeeF5
+line-size = 2
+font-0 = "JetBrains Mono:size=10;0"
+font-1 = "DejaVu Sans:size=10;0"
+modules-left = logo bspwm
+modules-center = xwindow
+modules-right = cpu memory layout date power
+tray-position = right
+wm-restack = bspwm
+enable-ipc = true
+cursor-click = pointer
+
+[module/logo]
+type = custom/text
+content = ●
+content-foreground = #f2c84b
+content-padding = 1
+click-left = rofi -show drun -show-icons
+
+[module/bspwm]
+type = internal/bspwm
+pin-workspaces = true
+inline-mode = false
+label-focused = %index%
+label-focused-background = #91e4df
+label-focused-foreground = #15151d
+label-focused-padding = 1
+label-occupied = %index%
+label-occupied-padding = 1
+label-empty = %index%
+label-empty-foreground = #a8a3b5
+label-empty-padding = 1
+label-urgent = %index%
+label-urgent-foreground = #f5a6c8
+
+[module/xwindow]
+type = internal/xwindow
+label = %title:0:48:...%
+label-foreground = #bca4f5
+
+[module/cpu]
+type = internal/cpu
+interval = 5
+label = CPU %percentage%%
+label-foreground = #bca4f5
+
+[module/memory]
+type = internal/memory
+interval = 5
+label = RAM %percentage_used%%
+label-foreground = #bca4f5
+
+[module/layout]
+type = internal/xkeyboard
+blacklist-0 = num lock
+blacklist-1 = caps lock
+label-layout = %layout%
+label-layout-padding = 1
+
+[module/date]
+type = internal/date
+interval = 10
+time = %H:%M
+label = %time%
+label-background = #bca4f5
+label-foreground = #15151d
+label-padding = 1
+
+[module/power]
+type = custom/text
+content = ×
+content-foreground = #f5a6c8
+click-left = /usr/local/bin/fdech-power

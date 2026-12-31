@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Exec=/usr/local/bin/fdech-files
+Icon=/usr/share/fdech/icons/folder.png
+Terminal=false

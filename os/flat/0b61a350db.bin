@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=xterm
+Exec=xterm -ti vt340 -ls
+Icon=/usr/share/fdech/icons/term.png
+Terminal=false

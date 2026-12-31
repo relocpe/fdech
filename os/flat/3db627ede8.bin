@@ -1,0 +1,10 @@
+#!/bin/bash
+choice=$(printf 'Restart X\nReset system\nPower off\n' | rofi -dmenu -i -p '')
+case "$choice" in
+ "Restart X") bspc quit ;;
+ "Reset system")
+   confirm=$(printf 'Cancel\nReset\n' | rofi -dmenu -i -p 'Reset system')
+   [ "$confirm" = Reset ] && /usr/local/bin/fdech-control RESET
+   ;;
+ "Power off") /usr/local/bin/fdech-control POWEROFF ;;
+esac

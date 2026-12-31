@@ -1,0 +1,10 @@
+prefix=/usr
+includedir=${prefix}/include
+
+dridriverdir=/usr/lib/dri
+
+Name: dri
+Description: Direct Rendering Infrastructure
+Version: 21.3.9-arch.8.0
+Requires.private: libdrm >=  2.4.102
+Cflags: -I${includedir}

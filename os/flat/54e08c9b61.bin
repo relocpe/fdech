@@ -1,0 +1,8 @@
+configuration {
+ modes: "drun,run";
+ show-icons: true;
+ icon-theme: "hicolor";
+ font: "JetBrains Mono 11";
+ terminal: "xterm -ti vt340 -e";
+}
+@theme "~/.config/rofi/themes/fdech.rasi"

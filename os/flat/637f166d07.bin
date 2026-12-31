@@ -1,0 +1,17 @@
+[options]
+HoldPkg = pacman glibc
+Architecture = i686
+Color
+CheckSpace
+SigLevel = Never
+ParallelDownloads = 3
+DisableSandbox
+XferCommand = /usr/bin/curl --fail --location --silent --show-error --connect-timeout 15 --retry 2 -A "pacman/7.1.0 (Linux i686) libalpm/15.0.0" --output %o %u
+
+[core]
+Server = http://mirror.archlinux32.org/$arch/$repo
+Server = http://de.mirror.archlinux32.org/$arch/$repo
+
+[extra]
+Server = http://mirror.archlinux32.org/$arch/$repo
+Server = http://de.mirror.archlinux32.org/$arch/$repo

@@ -1,0 +1,104 @@
+super + Return
+alt + Return
+    xterm -ti vt340 -ls
+
+super + d
+alt + d
+    rofi -show drun -show-icons
+
+super + e
+alt + e
+    xterm -ti vt340 -e /usr/local/bin/fdech-files
+
+super + q
+alt + q
+    bspc node -c
+
+super + f
+alt + f
+    bspc node -t '~fullscreen'
+
+super + v
+alt + v
+    bspc node -t '~floating'
+
+super + shift + r
+alt + shift + r
+    /usr/local/bin/fdech-desktop-reload
+
+super + shift + m
+alt + shift + m
+    /usr/local/bin/fdech-power
+
+super + 1
+alt + 1
+    bspc desktop -f ^1
+
+super + shift + 1
+alt + shift + 1
+    bspc node -d ^1
+
+super + 2
+alt + 2
+    bspc desktop -f ^2
+
+super + shift + 2
+alt + shift + 2
+    bspc node -d ^2
+
+super + 3
+alt + 3
+    bspc desktop -f ^3
+
+super + shift + 3
+alt + shift + 3
+    bspc node -d ^3
+
+super + 4
+alt + 4
+    bspc desktop -f ^4
+
+super + shift + 4
+alt + shift + 4
+    bspc node -d ^4
+
+super + 5
+alt + 5
+    bspc desktop -f ^5
+
+super + shift + 5
+alt + shift + 5
+    bspc node -d ^5
+
+super + Left
+alt + Left
+    bspc node -f west
+
+super + shift + Left
+alt + shift + Left
+    bspc node -s west
+
+super + Down
+alt + Down
+    bspc node -f south
+
+super + shift + Down
+alt + shift + Down
+    bspc node -s south
+
+super + Up
+alt + Up
+    bspc node -f north
+
+super + shift + Up
+alt + shift + Up
+    bspc node -s north
+
+super + Right
+alt + Right
+    bspc node -f east
+
+super + shift + Right
+alt + shift + Right
+    bspc node -s east
+

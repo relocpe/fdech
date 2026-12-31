@@ -1,0 +1,10 @@
+#!/bin/bash
+cd /home/fdech
+while true; do
+ mapfile -d '' entries < <(find . -mindepth 1 -maxdepth 1 -printf '%f\0' | sort -z)
+ selected=$(printf '%s\n' '..' "${entries[@]}" | rofi -dmenu -i -p "$PWD") || exit 0
+ [ -z "$selected" ] && continue
+ if [ -d "$selected" ]; then cd -- "$selected"
+ elif [ -f "$selected" ]; then nano -- "$selected"
+ fi
+done

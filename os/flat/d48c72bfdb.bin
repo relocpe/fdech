@@ -1,0 +1,7 @@
+#!/bin/bash
+pkill -x sxhkd || true
+sxhkd -c /home/fdech/.config/sxhkd/sxhkdrc >/tmp/sxhkd.log 2>&1 &
+/home/fdech/.config/bspwm/bspwmrc
+pkill -x polybar || true
+polybar -q main -c /home/fdech/.config/polybar/config.ini >/tmp/polybar.log 2>&1 &
+feh --no-fehbg --bg-fill /usr/share/fdech/wallpaper.png

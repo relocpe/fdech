@@ -1,0 +1,22 @@
+#!/bin/bash
+. /etc/profile
+cd /home/fdech
+export DISPLAY=:0
+export XCURSOR_THEME=Vanilla-DMZ
+setxkbmap -layout us,ru -option "" -option grp:alt_shift_toggle
+[ -x /usr/bin/xset ] && xset s off -dpms
+[ -x /usr/bin/xrdb ] && xrdb -merge /home/fdech/.Xresources
+xsetroot -cursor_name left_ptr 2>/tmp/cursor.log || true
+feh --no-fehbg --bg-fill /usr/share/fdech/wallpaper.png >/tmp/feh.log 2>&1
+
+export DBUS_SESSION_BUS_ADDRESS=$(dbus-daemon --session --fork --print-address=1)
+dunst >/tmp/dunst.log 2>&1 &
+sxhkd -c /home/fdech/.config/sxhkd/sxhkdrc >/tmp/sxhkd.log 2>&1 &
+bspwm -c /home/fdech/.config/bspwm/bspwmrc >/tmp/bspwm.log 2>&1 &
+wm=$!
+for i in $(seq 1 50); do bspc query -M >/dev/null 2>&1 && break; sleep 0.1; done
+polybar -q main -c /home/fdech/.config/polybar/config.ini >/tmp/polybar.log 2>&1 &
+xsetroot -cursor_name left_ptr >>/tmp/cursor.log 2>&1 || true
+feh --no-fehbg --bg-fill /usr/share/fdech/wallpaper.png >>/tmp/feh.log 2>&1
+/usr/local/bin/fdech-control READY
+wait "$wm"

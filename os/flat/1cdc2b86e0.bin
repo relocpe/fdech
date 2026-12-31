@@ -1,0 +1,13 @@
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+export HOME=/home/fdech USER=fdech LOGNAME=fdech HOSTNAME=fdech
+export SHELL=/usr/bin/bash
+export TERM=${TERM:-xterm-256color}
+[ "$TERM" = linux ] || export COLORTERM=truecolor
+export LANG=ru_RU.UTF-8
+unset LC_ALL
+export LC_CTYPE=ru_RU.UTF-8
+export PS1='\[\e[48;2;144;190;244m\e[38;2;24;25;35m\] fdech@fdech \[\e[0m\] \[\e[38;2;190;160;240m\]\w\[\e[0m\] \$ '
+if [ -n "$DISPLAY" ]; then
+ export XDG_CURRENT_DESKTOP=bspwm XDG_SESSION_DESKTOP=bspwm XDG_SESSION_TYPE=x11
+ export TERM_PROGRAM=xterm
+fi
