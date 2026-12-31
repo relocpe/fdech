@@ -215,6 +215,7 @@ async function boot(){
   window.fdech.ready=performance.now()-window.fdech.started;
   fit();
   focusScreen();
+  if(initial)readGuestCaps();
   setTimeout(()=>{if(!initial){save();}},4000);
   try{
    caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("fdech-x-")&&k!=="fdech-x-"+version).map(k=>caches.delete(k))));
@@ -317,6 +318,54 @@ function sendScan(code,down){
  bytes.push((code&255)|(down?0:128));
  try{vm.keyboard_send_scancodes(bytes);}catch(_){}
 }
+// macOS emits only keydown when Caps Lock turns on and only keyup when it turns off.
+// Match the guest to the host lock state and always send a complete key press.
+let guestCaps=false,hostCaps=null,capsChanges=0;
+function toggleGuestCaps(){
+ if(!vm||off)return;
+ try{
+  vm.keyboard_send_scancodes([0x3a,0xba]);
+  guestCaps=!guestCaps;
+  capsChanges++;
+  try{vm.v86.cpu.stop_idling();}catch(_){}
+ }catch(_){}
+}
+function syncCaps(){
+ if(!vm||!ready||off||hostCaps===null)return;
+ if(hostCaps!==guestCaps)toggleGuestCaps();
+}
+function readGuestCaps(){
+ const target=vm,changes=capsChanges;
+ rpc("cat /sys/class/leds/input0::capslock/brightness 2>/dev/null || true").then(v=>{
+  if(target!==vm||changes!==capsChanges)return;
+  const value=v.trim();
+  if(!/^\d+$/.test(value))return;
+  guestCaps=Number(value)!==0;
+  syncCaps();
+ }).catch(()=>{});
+}
+for(const type of ["keydown","keyup","pointerdown"]){
+ window.addEventListener(type,e=>{
+  const caps=type!=="pointerdown"&&(e.code==="CapsLock"||(!e.code&&(e.key==="CapsLock"||e.keyCode===20)));
+  const editable=e.target&&(e.target.nodeName==="INPUT"||e.target.nodeName==="TEXTAREA");
+  if(caps){
+   lastActivity=Date.now();
+   e.preventDefault();
+   e.stopPropagation();
+   e.stopImmediatePropagation();
+   if(e.repeat)return;
+  }
+  if(editable)return;
+  if(typeof e.getModifierState==="function"){
+   hostCaps=!!e.getModifierState("CapsLock");
+   syncCaps();
+  }else if(caps){
+   toggleGuestCaps();
+  }
+ },true);
+}
+window.addEventListener("focus",syncCaps);
+
 window.addEventListener("keydown",e=>{
  if(e.code)return;
  if(e.target&&(e.target.nodeName==="INPUT"||e.target.nodeName==="TEXTAREA"))return;
